@@ -31,7 +31,9 @@ import { t } from '@/i18n';
 
 const MOVE_BUTTONS = ['R', "R'", 'L', "L'", 'U', "U'", 'D', "D'", 'F', "F'", 'B', "B'"];
 
-// Timer phases: idle -> (inspecting ->) running -> stopped.
+// Timer phases: idle -> (inspecting ->) running -> stopped. On the 3D cube a solve can also be paused
+// (a tap, Space, leaving the tab or the page); it is kept in the store and resumes on the next move, even
+// after a reload. A 3D solve is recorded only when the cube is solved.
 export default function TimerPage() {
   const {
     darkMode,
@@ -43,6 +45,7 @@ export default function TimerPage() {
     setPenalty,
     deleteSolve,
     clearSolves,
+    setTimerSession,
   } = useCubeStore();
   const [mode, setMode] = React.useState('3d'); // '3d' | 'physical'
   const [scramble, setScramble] = React.useState(() => generateScramble(8));
@@ -58,13 +61,93 @@ export default function TimerPage() {
   const inspectionStartedAt = React.useRef(0);
   const pendingPenalty = React.useRef(null);
 
+  // Restore an unfinished 3D solve, or set up the first scramble.
+  const restoreSession = (session) => {
+    clearInterval(tick.current);
+    const c = new CubeModel();
+    c.state = session.state.map((f) => [...f]);
+    c.history = Array.isArray(session.history) ? [...session.history] : [];
+    setScramble(session.scramble);
+    setCube(c);
+    setElapsed(session.elapsed || 0);
+    pendingPenalty.current = session.penalty ?? null;
+    setLastPenalty(null);
+    setPhase(session.started ? 'paused' : 'idle');
+    setSolvedOverlay(false);
+    setInspectionLeft(INSPECTION_MS);
+  };
+  const validSession = (s) =>
+    s && Array.isArray(s.scramble) && Array.isArray(s.state) && s.state.length === 6 && s.state.every((f) => Array.isArray(f) && f.length === 9);
+
   React.useEffect(() => {
+    const saved = useCubeStore.getState().timerSession;
+    if (validSession(saved)) {
+      restoreSession(saved);
+      return;
+    }
     const c = new CubeModel();
     c.applyMoves(scramble);
     setCube(c);
     setSolvedOverlay(false);
   }, []);
-  React.useEffect(() => () => clearInterval(tick.current), []);
+
+  // The live state, for saving from event handlers and on leaving the page.
+  const live = React.useRef({});
+  live.current = { mode, phase, cube, scramble, elapsed };
+  const liveElapsed = () =>
+    live.current.phase === 'running' ? Date.now() - startedAt.current : live.current.elapsed;
+  const saveSession = (phaseOverride) => {
+    const { mode: m, cube: c, scramble: s } = live.current;
+    const ph = phaseOverride ?? live.current.phase;
+    if (m !== '3d' || !c) return;
+    if (ph === 'stopped') return setTimerSession(null);
+    setTimerSession({
+      scramble: s,
+      state: c.state,
+      history: c.history,
+      elapsed: ph === 'running' || ph === 'paused' ? liveElapsed() : 0,
+      penalty: pendingPenalty.current,
+      started: ph === 'running' || ph === 'paused',
+    });
+  };
+
+  const pause = () => {
+    clearInterval(tick.current);
+    const ms = Date.now() - startedAt.current;
+    setElapsed(ms);
+    live.current.elapsed = ms;
+    live.current.phase = 'paused';
+    setPhase('paused');
+    saveSession('paused');
+  };
+  const resume = () => {
+    clearInterval(tick.current);
+    startedAt.current = Date.now() - live.current.elapsed;
+    setPhase('running');
+    tick.current = setInterval(() => setElapsed(Date.now() - startedAt.current), 10);
+  };
+
+  // Save after every move and phase change; clear once solved.
+  React.useEffect(() => {
+    saveSession();
+  }, [cube, phase, scramble, mode]);
+
+  // Leaving the tab pauses a 3D solve; leaving the page (reload, close, another page here) saves it.
+  React.useEffect(() => {
+    const onHide = () => {
+      if (live.current.mode === '3d' && live.current.phase === 'running') pause();
+      else saveSession();
+    };
+    const onVisibility = () => document.visibilityState === 'hidden' && onHide();
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onHide);
+      if (live.current.mode === '3d' && live.current.phase === 'running') saveSession('paused');
+      clearInterval(tick.current);
+    };
+  }, []);
 
   const newScramble = () => {
     clearInterval(tick.current);
@@ -114,8 +197,11 @@ export default function TimerPage() {
   };
 
   // Space or a tap: idle/stopped -> inspection (if on) or solve; inspecting -> solve; running -> stop.
+  // On the 3D cube only solving it stops the timer: a tap pauses and resumes.
   const press = () => {
-    if (phase === 'running') stopSolve();
+    if (mode === '3d' && phase === 'running') pause();
+    else if (phase === 'paused') resume();
+    else if (phase === 'running') stopSolve();
     else if (phase === 'inspecting') startSolve();
     else if (inspectionEnabled) startInspection();
     else startSolve();
@@ -123,7 +209,8 @@ export default function TimerPage() {
 
   const turn = (move) => {
     if (solvedOverlay) return;
-    if (phase === 'idle' || phase === 'stopped' || phase === 'inspecting') startSolve();
+    if (phase === 'paused') resume();
+    else if (phase === 'idle' || phase === 'stopped' || phase === 'inspecting') startSolve();
     const next = cube.clone();
     next.applyMove(move);
     setCube(next);
@@ -147,7 +234,7 @@ export default function TimerPage() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [phase, inspectionEnabled]);
+  }, [phase, inspectionEnabled, mode]);
 
   const exportCsv = () => {
     const csv = solvesToCsv(solves, [
@@ -179,8 +266,12 @@ export default function TimerPage() {
       ? inspectionLabel
       : formatTime(elapsed) + (phase === 'stopped' && lastPenalty === '+2' ? '+' : '');
   const statusText =
-    phase === 'running'
-      ? t('Yechish davom etmoqda…')
+    phase === 'paused'
+      ? t('Pauza: davom etish uchun harakat qiling yoki bosing')
+      : phase === 'running'
+      ? mode === '3d'
+        ? t('Yechish davom etmoqda… (pauza uchun bosing)')
+        : t('Yechish davom etmoqda…')
       : phase === 'inspecting'
         ? t('Koʻzdan kechirish: tayyor boʻlganda bosing')
         : mode === '3d'
@@ -272,8 +363,10 @@ export default function TimerPage() {
             >
               <button
                 onClick={() => {
+                  if (mode === '3d') return;
                   setMode('3d');
-                  newScramble();
+                  const saved = useCubeStore.getState().timerSession;
+                  validSession(saved) ? restoreSession(saved) : newScramble();
                 }}
                 aria-pressed={mode === '3d'}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${mode === '3d' ? 'bg-emerald-600 text-white shadow' : 'text-gray-400 hover:text-white'}`}
@@ -281,7 +374,19 @@ export default function TimerPage() {
                 <Box size={14} aria-hidden="true" /> {t('3D Kubikni Yechish')}
               </button>
               <button
-                onClick={() => setMode('physical')}
+                onClick={() => {
+                  if (mode === 'physical') return;
+                  // A 3D solve in progress is kept, paused, for when you come back.
+                  if (phase === 'running') pause();
+                  else saveSession();
+                  clearInterval(tick.current);
+                  setMode('physical');
+                  setPhase('idle');
+                  setElapsed(0);
+                  setLastPenalty(null);
+                  setSolvedOverlay(false);
+                  pendingPenalty.current = null;
+                }}
                 aria-pressed={mode === 'physical'}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${mode === 'physical' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-white'}`}
               >

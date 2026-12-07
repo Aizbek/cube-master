@@ -698,5 +698,7 @@
  " ta harakat):": " ход.):",
  " harakat)": " ход.)",
  "Pastdagi rang:": "Снизу:",
- "Oq": "Белый"
+ "Oq": "Белый",
+ "Pauza: davom etish uchun harakat qiling yoki bosing": "Пауза: сделайте ход или нажмите, чтобы продолжить",
+ "Yechish davom etmoqda… (pauza uchun bosing)": "Идёт сборка… (нажмите для паузы)"
 }

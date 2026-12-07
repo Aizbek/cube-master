@@ -34,6 +34,9 @@ export const useCubeStore = create(
       timeHistory: [],
       solves: [],
       inspectionEnabled: true,
+      // An unfinished 3D timer solve (scramble, cube, time so far), kept across reloads until it is solved.
+      timerSession: null,
+      setTimerSession: (session) => set({ timerSession: session }),
       profile: emptyProfile(),
       darkMode: true,
       soundEnabled: true,
@@ -203,6 +206,7 @@ export const useCubeStore = create(
         timeHistory: s.timeHistory,
         solves: s.solves,
         inspectionEnabled: s.inspectionEnabled,
+        timerSession: s.timerSession,
         animationSpeed: s.animationSpeed,
         savedCubeMatrix: s.cubeState?.state,
         moveHistory: s.moveHistory,

@@ -698,5 +698,7 @@
  " ta harakat):": " moves):",
  " harakat)": " moves)",
  "Pastdagi rang:": "Bottom colour:",
- "Oq": "White"
+ "Oq": "White",
+ "Pauza: davom etish uchun harakat qiling yoki bosing": "Paused: make a move or tap to continue",
+ "Yechish davom etmoqda… (pauza uchun bosing)": "Solving… (tap to pause)"
 }
