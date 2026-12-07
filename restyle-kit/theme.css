@@ -1,9 +1,9 @@
-/* Hallmark · shape: app screen · genre: playful · theme: Werkstatt (deal 2/3, seed rubik-cube-trainer-cube-4acc·5aee4eb9·2026-12-07·r0) · redesign: restyle
- * nav: kept · signature: the 3D cube on a flat ruled bench, its own six colours the only saturated thing besides three primaries · states: kept as the app draws them · werkstatt: blackboard (dark), putty (light)
- * Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: H, the layout is compiled and kept, so hierarchy comes only from type and rules; heads moved to Jost capitals, labels to quiet sentence case
+/* Hallmark · shape: app screen · genre: playful · theme: custom four-colour (by request: #EFE8DD, #76ABAE, #303841, #FF5722) on the Werkstatt surfaces · redesign: restyle
+ * nav: kept · signature: the 3D cube on a flat ruled bench; teal codes a turn, orange its reverse, deep teal a double turn · states: kept as the app draws them · modes: ink (dark), cream (light)
+ * Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: H, the layout is compiled and kept, so hierarchy comes only from type and rules; heads in Rubik, everything else in Josefin Sans
  * Hallmark · waive 2a/2b: gradients flattened at the stylesheet, the class names remain in the compiled JS · reason: no page source in the repo, only the build
  * Hallmark · waive 4 (card in card), 8, 44: layout kept, no source to recompose · reason: restyle at the CSS layer so no function changes
- * Hallmark · waive werkstatt "never a fourth colour": the cube's green stays as the success/double-turn colour · reason: the app codes three move kinds and success, and the cube owns green
+ * Hallmark · palette: four colours by request; every other shade is a mix of two of them · the face legend keeps the cube's own sticker colours so it still matches the 3D cube
  * built: the project · redesign: restyle · v2.0.0 */
 
 /* Palette: every Tailwind palette literal in the build resolves to one of these tokens. */
@@ -11,31 +11,32 @@
 
 /* The theme's named tokens, per mode. */
 :root {
-  --ground: var(--c-neutral-50); --fg: 18% 0.008 60; --fg-muted: var(--c-neutral-600);
-  --rule-strong: 30% 0.01 60; --ink-fixed: 18% 0.008 60; --focus: 46% 0.2 264; --mark: 85% 0.165 92;
-  --font-display: "Jost", "Futura", ui-sans-serif, sans-serif;
-  --font-body: "Karla", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --ground: var(--p-cream); --fg: var(--p-ink); --fg-muted: var(--c-neutral-600);
+  --rule-strong: var(--p-ink); --ink-fixed: var(--p-ink); --focus: var(--p-orange); --mark: var(--p-orange);
+  --font-display: "Rubik", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Josefin Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Josefin Sans", ui-sans-serif, system-ui, sans-serif;
   --dur-micro: 120ms;
 }
 .dark {
   --fg: var(--c-white); --fg-muted: var(--c-neutral-400);
-  --rule-strong: 40% 0.012 62; --focus: 72% 0.15 264;
+  --rule-strong: var(--c-neutral-500); --focus: var(--p-orange);
 }
 
 /*__COMPILED__*/
 
-/* ---- Werkstatt layer, after the build so it wins at equal specificity ---- */
+/* ---- Theme layer, after the build so it wins at equal specificity ---- */
 
 html, body { overflow-x: clip; font-family: var(--font-body); }
 html { scrollbar-color: oklch(var(--c-neutral-500)) transparent; }
 body { font-feature-settings: "tnum" 0; }
 .font-sans { font-family: var(--font-body); }
-.font-mono { font-family: var(--font-mono); font-feature-settings: "zero" 0; }
+.font-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 .font-black { font-weight: 800; }
 ::selection { background: oklch(var(--mark)); color: oklch(var(--ink-fixed)); }
 
-/* Heads: Jost capitals. Labels that were tracked capitals become quiet sentence case. */
+/* Heads: Rubik, every heading level. Big heads in capitals; labels that were tracked capitals become quiet sentence case. */
+#root :is(h1, h2, h3, h4, h5, h6) { font-family: var(--font-display); }
 #root :is(h1, h2), #root h3:not(.uppercase) {
   font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
   letter-spacing: -0.005em; line-height: 1.04; overflow-wrap: break-word; min-width: 0; text-wrap: balance;
@@ -97,3 +98,5 @@ main a:not([class*="bg-"]):not([class*="px-"]):hover { text-decoration-thickness
 #root > div:not(.dark) .border-gray-700\/40 { border-color: oklch(var(--c-neutral-300)); }
 /* Light mode: the step counter on the dark cube viewer kept dark ink in the build; it takes light ink. */
 #root > div:not(.dark) .bg-black\/60 { color: oklch(var(--c-white)); }
+/* Light mode: grey text on a dark grey block (a disabled button) takes cream so it still reads. */
+#root > div:not(.dark) .bg-gray-700.text-gray-400 { color: oklch(var(--p-cream)); }

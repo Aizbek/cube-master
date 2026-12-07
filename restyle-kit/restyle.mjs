@@ -1,4 +1,4 @@
-// Werkstatt restyle of the compiled Tailwind CSS: every palette literal becomes a token.
+// Four-colour restyle of the compiled Tailwind CSS: every palette literal becomes a token.
 import fs from 'node:fs'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url); const tw = require('tailwindcss/colors');
 const [,, inFile, outFile, themeFile] = process.argv;
@@ -17,30 +17,35 @@ function inGamut(L, C, h) { const a = C*Math.cos(h*Math.PI/180), b = C*Math.sin(
 const maxC = (L, h) => { let lo = 0, hi = 0.4; for (let i = 0; i < 24; i++) { const mid = (lo+hi)/2; inGamut(L, mid, h) ? lo = mid : hi = mid; } return lo; };
 const hex2rgb = h => { h = h.replace('#',''); if (h.length <= 4) h = [...h].map(c => c+c).join(''); return [0,2,4].map(i => parseInt(h.slice(i,i+2),16)).concat(h.length === 8 ? [parseInt(h.slice(6,8),16)/255] : []); };
 
-// The theme: Werkstatt primaries plus the cube's own green; a warm putty-to-charcoal neutral ramp.
-const HUE = { blue: [264, 0.2], red: [33, 0.205], yellow: [92, 0.165], green: [150, 0.15] };
+// The palette: four colours only, #EFE8DD cream, #76ABAE teal, #303841 ink, #FF5722 orange.
+// Every shade is one of them or a mix of two of them (in OKLab), never a fifth hue.
+const CREAM = '#EFE8DD', TEAL = '#76ABAE', INK = '#303841', ORANGE = '#FF5722';
+function toOklab(hex) { const [L, C, h] = toOklch(hex2rgb(hex)); return [L, C*Math.cos(h*Math.PI/180), C*Math.sin(h*Math.PI/180)]; }
+const mixLab = (A, B, t) => A.map((v, i) => v*t + B[i]*(1-t));        // t = share of A
+const labStr = ([L, a, b]) => { const C = Math.hypot(a, b), h = (Math.atan2(b, a)*180/Math.PI + 360) % 360; return `${(L*100).toFixed(2)}% ${C.toFixed(4)} ${h.toFixed(2)}`; };
+const P = { cream: toOklab(CREAM), teal: toOklab(TEAL), ink: toOklab(INK), orange: toOklab(ORANGE) };
+const BASE = { blue: P.teal, red: P.orange, green: mixLab(P.teal, P.ink, 0.55), yellow: mixLab(P.orange, P.cream, 0.55) };
 const FAMILY = { blue:'blue', indigo:'blue', sky:'blue', cyan:'blue', violet:'blue',
   purple:'red', fuchsia:'red', pink:'red', rose:'red', red:'red', orange:'red',
   amber:'yellow', yellow:'yellow', emerald:'green', green:'green', teal:'green', lime:'green',
   gray:'neutral', slate:'neutral', zinc:'neutral', neutral:'neutral', stone:'neutral' };
-const NEUTRAL = { 50:84, 100:80, 200:76, 300:70, 400:66, 500:47, 600:40, 700:31, 800:25, 900:20, 950:15.5 };
+const NEUTRAL = { 50:1, 100:0.9, 200:0.8, 300:0.68, 400:0.62, 500:0.33, 600:0.2, 700:0.17, 800:0.11, 900:0.06, 950:0 };   // share of cream over ink
+const TINT = { 50:0.1, 100:0.18, 200:0.32, 300:0.55, 400:0.78, 500:0.9 };      // share of the colour over cream
+const SHADE = { 600:1, 700:0.8, 800:0.6, 900:0.4, 950:0.25 };                   // share of the colour over ink
 
 const lookup = new Map();   // "r,g,b" -> token name
 const tokens = {};          // token name -> "L% C h"
-const fmt = (L, C, h) => `${(L*100).toFixed(1)}% ${C.toFixed(3)} ${h}`;
 for (const [fam, role] of Object.entries(FAMILY)) for (const [shade, hex] of Object.entries(tw[fam] || {})) {
   const name = `--c-${role}-${shade}`; lookup.set(hex2rgb(hex).slice(0,3).join(','), name);
   if (tokens[name]) continue;
-  if (role === 'neutral') { const L = NEUTRAL[shade]/100; tokens[name] = fmt(L, L > 0.6 ? 0.022 : 0.0055, L > 0.6 ? 80 : 70); continue; }
-  let [L] = toOklch(hex2rgb(hex)); const [h, Ct] = HUE[role];
-  if (+shade >= (role === 'yellow' ? 600 : 500)) L *= 0.88;
-  if (+shade <= 100) { tokens[name] = fmt(+shade === 50 ? 0.885 : 0.855, +shade === 50 ? 0.03 : 0.05, h); continue; }
-  const cap = +shade >= 950 ? 0.035 : +shade >= 900 ? 0.06 : Ct; tokens[name] = fmt(L, Math.min(Ct, cap, maxC(L, h) * 0.92), h);
+  if (role === 'neutral') { tokens[name] = labStr(mixLab(P.cream, P.ink, NEUTRAL[shade])); continue; }
+  const B = BASE[role]; tokens[name] = labStr(shade in TINT ? mixLab(B, P.cream, TINT[shade]) : mixLab(B, P.ink, SHADE[shade]));
 }
-// The cube's own sticker colours (arbitrary classes in the build) keep their exact values, as tokens.
+// The cube's own sticker colours (the face legend beside the 3D cube) keep their exact values, so the legend still matches the cube.
 for (const [k, hex] of Object.entries({ green:'#00B347', red:'#E8162B', white:'#F8F8F4', orange:'#FF6A00', yellow:'#FFD60A', blue:'#0A63F5' })) { const v = hex2rgb(hex); const [L, C, h] = toOklch(v); lookup.set(v.join(','), `--sticker-${k}`); tokens[`--sticker-${k}`] = `${(L*100).toFixed(2)}% ${C.toFixed(4)} ${h.toFixed(2)}`; }
 lookup.set('255,255,255', '--c-white'); lookup.set('0,0,0', '--c-black');
-tokens['--c-white'] = '91.5% 0.016 84'; tokens['--c-black'] = '13% 0.006 60';
+tokens['--c-white'] = labStr(P.cream); tokens['--c-black'] = labStr(P.ink);
+for (const k of Object.keys(P)) tokens[`--p-${k}`] = labStr(P[k]);
 
 let hits = 0, misses = new Set();
 css = css.split('{opacity:.4}.group:hover').join('{opacity:.4;cursor:not-allowed;filter:grayscale(1)}.group:hover');
@@ -48,12 +53,16 @@ css = css.replace('.transition-all{transition-property:all;', '.transition-all{t
 const sub = (rgb, a, orig) => { const t = lookup.get(rgb.join(',')); if (!t) { misses.add(orig); return orig; } hits++;
   return a == null || a === '' ? `oklch(var(${t}))` : `oklch(var(${t}) / ${a})`; };
 css = css.replace(/rgb\((\d+) (\d+) (\d+)(?: \/ ([^)]+))?\)/g, (m, r, g, b, a) => sub([+r,+g,+b], a, m));
-css = css.replace(/#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b(?![\w-])/g, (m) => {
+css = css.replace(/(?<!\\)#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b(?![\w-])/g, (m) => {
   if (m === '#0000') return m; const v = hex2rgb(m); return sub(v.slice(0,3), v[3] != null ? +v[3].toFixed(3) : null, m); });
 
-// Light mode (putty): pale text shades that read on charcoal are darkened so they read on putty too.
-const light = { '--c-neutral-400': '45.0% 0.009 70' };
-for (const role of ['blue','red','yellow','green']) for (const sh of [300, 400]) light[`--c-${role}-${sh}`] = tokens[`--c-${role}-700`];
+// Light mode (cream): pale text shades that read on ink are darkened so they read on cream too.
+const light = { '--c-neutral-400': tokens['--c-neutral-600'] };
+for (const role of ['blue','red','yellow','green']) for (const sh of [300, 400]) light[`--c-${role}-${sh}`] = tokens[`--c-${role}-800`];
+// Light text on a light fill (teal, orange, peach) turns to ink, so every filled button reads.
+const inkOnFill = [];
+for (const [fam, role] of Object.entries(FAMILY)) if (['blue','red','yellow'].includes(role)) for (const sh of [400,500,600,700]) inkOnFill.push(`.bg-${fam}-${sh}.text-white`);
 const tokenBlock = ':root{' + Object.entries(tokens).map(([k, v]) => `${k}:${v}`).join(';') + '}\n#root > div:not(.dark){' + Object.entries(light).map(([k, v]) => `${k}:${v}`).join(';') + '}';
-fs.writeFileSync(outFile, fs.readFileSync(themeFile, 'utf8').replace('/*__PALETTE__*/', () => tokenBlock).replace('/*__COMPILED__*/', () => css));
+const fillRule = ':is(' + inkOnFill.join(',') + '){color:oklch(var(--p-ink))}';
+fs.writeFileSync(outFile, fs.readFileSync(themeFile, 'utf8').replace('/*__PALETTE__*/', () => tokenBlock).replace('/*__COMPILED__*/', () => css + '\n' + fillRule));
 console.log('replaced', hits, 'left as found', [...misses].join(' '));

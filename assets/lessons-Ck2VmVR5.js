@@ -37,7 +37,7 @@ Qanday tekshiriladi:
 
 Agar burchak noto'g'ri joyda tiqilib qolgan bo'lsa, uni chiqarib olish uchun o'ng-oldga qo'yib 1 marta R U R' U' (Pif-Paf) bajaring.
 
-🔄 MUHIM BURILISH (8-darsdan oldin):
+MUHIM BURILISH (8-darsdan oldin):
 1-qatlam to'liq yig'ilgandan so'ng, kubikni butunlay TO'NTARING — endi OQ TOMON PASTGA (D), SARIQ MARKAZ ESA TEPAGA (U) qarab tursin!`,algorithm:"R U R' U'",moves:["R","U","R'","U'"],quiz:{question:"Agar oq burchak noto'g'ri joyda tiqilib qolgan bo'lsa, uni qanday chiqarib olish mumkin?",options:["Markazni boshqa tomonga burish orqali","Pastki qatlamni 4 marta aylantirish orqali","Butun kubikni boshidan aralashtirish orqali","Uni o'ng-oldga keltirib R U R' U' bajarish orqali"],correctIndex:3,explanation:"Tiqilib qolgan burchakni chiqarish uchun kubikni buzish shart emas — uni o'ng-oldga olib 1 marta R U R' U' bajarish kifoya."},challenge:{instruction:"Amaliy sinov: Bitta burchak noto'g'ri holatda. Uni Pif-Paf orqali to'g'rilab, 1-qatlamni yakunlang!",setupMoves:["U","R","U'","R'"],checkType:"first-layer"}},{id:8,title:"8-dars: Ikkinchi qatlamni yig'ish",shortTitle:"2-qatlam (O'rta)",description:"O'rta qatlam qirralarini o'ng yoki chap tomonga tushirish.",theory:`7-dars oxirida kubikni ag'darganimizdek, endi Oq tomon PASTDA, Sariq markaz TEPADA turadi. Yuqori qatlamdan SARIQ rangi bo'lmagan qirrani toping va uning old rangini o'z markaziga moslang.
 - Qirrani o'ngga tushirish: U R U' R' U' F' U F
 - Qirrani chapga tushirish: U' L' U L U F U' F'
