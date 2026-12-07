@@ -57,7 +57,7 @@ export default function App() {
   return (
     <AppErrorBoundary>
       <div className={darkMode ? 'dark' : ''}>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
           <div className={`min-h-screen flex flex-col font-sans transition-colors ${
             darkMode ? 'bg-gray-950 text-white' : 'bg-slate-50 text-gray-900'
           }`}>
