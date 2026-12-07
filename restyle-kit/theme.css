@@ -4,6 +4,7 @@
  * Hallmark · waive 2a/2b: gradients flattened at the stylesheet, the class names remain in the compiled JS · reason: no page source in the repo, only the build
  * Hallmark · waive 4 (card in card), 8, 44: layout kept, no source to recompose · reason: restyle at the CSS layer so no function changes
  * Hallmark · waive 7b: white paper by request
+ * Hallmark · dark mode palette by request: #222831, #393E46, #948979, #DFD0B8 (the viewer frame takes #DFD0B8 in dark)
  * Hallmark · palette: four colours by request; every other shade is a mix of two of them · the face legend keeps the cube's own sticker colours so it still matches the 3D cube
  * built: the project · redesign: restyle · v2.0.0 */
 
@@ -21,7 +22,7 @@
 }
 .dark {
   --fg: var(--c-white); --fg-muted: var(--c-neutral-400);
-  --rule-strong: var(--c-neutral-500); --focus: var(--p-orange);
+  --rule-strong: var(--c-neutral-600); --focus: var(--c-neutral-50); --mark: var(--c-neutral-50); --ink-fixed: var(--p-ink);
 }
 
 /*__COMPILED__*/

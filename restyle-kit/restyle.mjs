@@ -66,6 +66,24 @@ for (const role of ['blue','red','yellow','green']) for (const sh of [300, 400])
 const inkOnFill = [];
 for (const [fam, role] of Object.entries(FAMILY)) if (['blue','red','yellow'].includes(role)) for (const sh of [400,500,600,700]) inkOnFill.push(`.bg-${fam}-${sh}.text-white`);
 const tokenBlock = ':root{' + Object.entries(tokens).map(([k, v]) => `${k}:${v}`).join(';') + '}\n#root > div:not(.dark), ' + FRAME_SEL + '{' + Object.entries(light).map(([k, v]) => `${k}:${v}`).join(';') + '}';
-const fillRule = ':is(' + inkOnFill.join(',') + '){color:oklch(var(--p-ink))}';
-fs.writeFileSync(outFile, fs.readFileSync(themeFile, 'utf8').replace('/*__PALETTE__*/', () => tokenBlock).replace('/*__COMPILED__*/', () => css + '\n' + fillRule));
+const fillRule = ':is(' + inkOnFill.join(',') + '){color:oklch(var(--on-fill))}';
+
+// Dark mode: its own four colours, #222831 night, #393E46 slate, #948979 taupe, #DFD0B8 sand; every shade is one of them or a mix of two.
+const D = { night: toOklab('#222831'), slate: toOklab('#393E46'), taupe: toOklab('#948979'), sand: toOklab('#DFD0B8') };
+const dark = {};
+const DN = { 950: D.night, 900: D.slate, 800: mixLab(D.taupe, D.slate, 0.15), 700: mixLab(D.taupe, D.slate, 0.3), 600: mixLab(D.taupe, D.slate, 0.55),
+  500: D.taupe, 400: mixLab(D.sand, D.taupe, 0.3), 300: mixLab(D.sand, D.taupe, 0.5), 200: mixLab(D.sand, D.taupe, 0.75), 100: mixLab(D.sand, D.taupe, 0.9), 50: D.sand };
+for (const [sh, v] of Object.entries(DN)) dark[`--c-neutral-${sh}`] = labStr(v);
+// Roles: a turn and the active state in sand, a reverse turn and errors in taupe, a double turn and success in night, hints in a sand-taupe mix.
+const DBASE = { blue: D.sand, red: D.taupe, green: D.night, yellow: mixLab(D.sand, D.taupe, 0.5) };
+for (const [role, B] of Object.entries(DBASE)) {
+  const ramp = { 50: mixLab(B, D.slate, 0.9), 100: mixLab(B, D.slate, 0.8), 200: mixLab(B, D.slate, 0.65), 300: role === 'green' ? D.sand : B, 400: role === 'green' ? D.sand : B,
+    500: mixLab(B, D.sand, 0.85), 600: B, 700: mixLab(B, D.slate, 0.8), 800: mixLab(B, D.slate, 0.55), 900: mixLab(B, D.slate, 0.35), 950: mixLab(B, D.night, 0.2) };
+  if (role === 'green') { ramp[500] = mixLab(D.night, D.slate, 0.6); ramp[700] = D.night; }
+  for (const [sh, v] of Object.entries(ramp)) dark[`--c-${role}-${sh}`] = labStr(v);
+}
+Object.assign(dark, { '--c-white': labStr(D.sand), '--c-black': labStr(D.night), '--p-ink': labStr(D.night), '--on-fill': labStr(D.night), '--p-frame': labStr(D.sand) });
+tokens['--on-fill'] = tokens['--p-ink'];
+const darkBlock = '\n.dark{' + Object.entries(dark).map(([k, v]) => `${k}:${v}`).join(';') + '}';
+fs.writeFileSync(outFile, fs.readFileSync(themeFile, 'utf8').replace('/*__PALETTE__*/', () => tokenBlock.replace(':root{', ':root{--on-fill:' + tokens['--p-ink'] + ';') + darkBlock).replace('/*__COMPILED__*/', () => css + '\n' + fillRule));
 console.log('replaced', hits, 'left as found', [...misses].join(' '));
