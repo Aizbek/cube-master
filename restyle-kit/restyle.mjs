@@ -17,9 +17,9 @@ function inGamut(L, C, h) { const a = C*Math.cos(h*Math.PI/180), b = C*Math.sin(
 const maxC = (L, h) => { let lo = 0, hi = 0.4; for (let i = 0; i < 24; i++) { const mid = (lo+hi)/2; inGamut(L, mid, h) ? lo = mid : hi = mid; } return lo; };
 const hex2rgb = h => { h = h.replace('#',''); if (h.length <= 4) h = [...h].map(c => c+c).join(''); return [0,2,4].map(i => parseInt(h.slice(i,i+2),16)).concat(h.length === 8 ? [parseInt(h.slice(6,8),16)/255] : []); };
 
-// The palette: four colours only, #EFE8DD cream, #76ABAE teal, #303841 ink, #FF5722 orange.
+// The palette: white, #76ABAE teal, #303841 ink, #FF5722 orange; #EFE8DD only inside the 3D cube viewer frames.
 // Every shade is one of them or a mix of two of them (in OKLab), never a fifth hue.
-const CREAM = '#EFE8DD', TEAL = '#76ABAE', INK = '#303841', ORANGE = '#FF5722';
+const CREAM = '#FFFFFF', FRAME = '#EFE8DD', TEAL = '#76ABAE', INK = '#303841', ORANGE = '#FF5722';
 function toOklab(hex) { const [L, C, h] = toOklch(hex2rgb(hex)); return [L, C*Math.cos(h*Math.PI/180), C*Math.sin(h*Math.PI/180)]; }
 const mixLab = (A, B, t) => A.map((v, i) => v*t + B[i]*(1-t));        // t = share of A
 const labStr = ([L, a, b]) => { const C = Math.hypot(a, b), h = (Math.atan2(b, a)*180/Math.PI + 360) % 360; return `${(L*100).toFixed(2)}% ${C.toFixed(4)} ${h.toFixed(2)}`; };
@@ -46,6 +46,9 @@ for (const [k, hex] of Object.entries({ green:'#00B347', red:'#E8162B', white:'#
 lookup.set('255,255,255', '--c-white'); lookup.set('0,0,0', '--c-black');
 tokens['--c-white'] = labStr(P.cream); tokens['--c-black'] = labStr(P.ink);
 for (const k of Object.keys(P)) tokens[`--p-${k}`] = labStr(P[k]);
+tokens['--p-frame'] = labStr(toOklab(FRAME));
+// The 3D viewer frames: the box whose child (or grandchild) holds the cube's canvas.
+const FRAME_SEL = String.raw`:is([class*="bg-gradient-to-"], .lg\:col-span-8):has(> div > .cursor-grab > canvas, > .cursor-grab > canvas)`;
 
 let hits = 0, misses = new Set();
 css = css.split('{opacity:.4}.group:hover').join('{opacity:.4;cursor:not-allowed;filter:grayscale(1)}.group:hover');
@@ -62,7 +65,7 @@ for (const role of ['blue','red','yellow','green']) for (const sh of [300, 400])
 // Light text on a light fill (teal, orange, peach) turns to ink, so every filled button reads.
 const inkOnFill = [];
 for (const [fam, role] of Object.entries(FAMILY)) if (['blue','red','yellow'].includes(role)) for (const sh of [400,500,600,700]) inkOnFill.push(`.bg-${fam}-${sh}.text-white`);
-const tokenBlock = ':root{' + Object.entries(tokens).map(([k, v]) => `${k}:${v}`).join(';') + '}\n#root > div:not(.dark){' + Object.entries(light).map(([k, v]) => `${k}:${v}`).join(';') + '}';
+const tokenBlock = ':root{' + Object.entries(tokens).map(([k, v]) => `${k}:${v}`).join(';') + '}\n#root > div:not(.dark), ' + FRAME_SEL + '{' + Object.entries(light).map(([k, v]) => `${k}:${v}`).join(';') + '}';
 const fillRule = ':is(' + inkOnFill.join(',') + '){color:oklch(var(--p-ink))}';
 fs.writeFileSync(outFile, fs.readFileSync(themeFile, 'utf8').replace('/*__PALETTE__*/', () => tokenBlock).replace('/*__COMPILED__*/', () => css + '\n' + fillRule));
 console.log('replaced', hits, 'left as found', [...misses].join(' '));

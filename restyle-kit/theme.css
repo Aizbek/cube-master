@@ -1,8 +1,9 @@
-/* Hallmark · shape: app screen · genre: playful · theme: custom four-colour (by request: #EFE8DD, #76ABAE, #303841, #FF5722) on the Werkstatt surfaces · redesign: restyle
+/* Hallmark · shape: app screen · genre: playful · theme: custom four-colour (by request: #FFFFFF, #76ABAE, #303841, #FF5722; #EFE8DD inside the 3D viewer frames) on the Werkstatt surfaces · redesign: restyle
  * nav: kept · signature: the 3D cube on a flat ruled bench; teal codes a turn, orange its reverse, deep teal a double turn · states: kept as the app draws them · modes: ink (dark), cream (light)
  * Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: H, the layout is compiled and kept, so hierarchy comes only from type and rules; heads in Rubik, everything else in Josefin Sans
  * Hallmark · waive 2a/2b: gradients flattened at the stylesheet, the class names remain in the compiled JS · reason: no page source in the repo, only the build
  * Hallmark · waive 4 (card in card), 8, 44: layout kept, no source to recompose · reason: restyle at the CSS layer so no function changes
+ * Hallmark · waive 7b: white paper by request
  * Hallmark · palette: four colours by request; every other shade is a mix of two of them · the face legend keeps the cube's own sticker colours so it still matches the 3D cube
  * built: the project · redesign: restyle · v2.0.0 */
 
@@ -100,3 +101,16 @@ main a:not([class*="bg-"]):not([class*="px-"]):hover { text-decoration-thickness
 #root > div:not(.dark) .bg-black\/60 { color: oklch(var(--c-white)); }
 /* Light mode: grey text on a dark grey block (a disabled button) takes cream so it still reads. */
 #root > div:not(.dark) .bg-gray-700.text-gray-400 { color: oklch(var(--p-cream)); }
+
+/* The 3D cube viewer frames: #EFE8DD inside, in both modes, ink text and light-mode shades within. */
+:is([class*="bg-gradient-to-"], .lg\:col-span-8):has(> div > .cursor-grab > canvas, > .cursor-grab > canvas) {
+  background-image: none; background-color: oklch(var(--p-frame)); border-color: oklch(var(--c-neutral-500));
+  color: oklch(var(--p-ink));
+}
+/* Inside the viewer frames: dark overlay badges become solid ink with white text; the hint pills sit light. */
+:is([class*="bg-gradient-to-"], .lg\:col-span-8):has(> div > .cursor-grab > canvas, > .cursor-grab > canvas) :is([class*="bg-black"], [class*="bg-gray-900"], [class*="bg-gray-950"]) {
+  background-color: oklch(var(--p-ink)); color: oklch(var(--c-white)); border-color: oklch(var(--p-ink));
+}
+:is([class*="bg-gradient-to-"], .lg\:col-span-8):has(> div > .cursor-grab > canvas, > .cursor-grab > canvas) :is(.bg-gray-800\/40, [class*="bg-blue-500\/5"]) {
+  background-color: oklch(var(--c-white)); color: oklch(var(--c-neutral-600)); border-color: oklch(var(--c-neutral-300));
+}
