@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useCubeStore } from '@/store/cubeStore';
 import { CubeModel, generateScramble } from '@/lib/cube';
+import BottomColorPicker from '@/components/BottomColorPicker';
 import CubeRenderer from '@/components/CubeRenderer';
 import {
   INSPECTION_MS,
@@ -371,6 +372,7 @@ export default function TimerPage() {
                   </button>
                 ))}
               </div>
+              <BottomColorPicker className="mt-4 self-start" />
             </div>
             <div className="lg:col-span-5 flex flex-col justify-between gap-4">{timerPanel(false)}</div>
           </div>

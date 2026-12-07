@@ -134,3 +134,8 @@ main a:not([class*="bg-"]):not([class*="px-"]):hover { text-decoration-thickness
 :is(.bg-blue-600, .bg-indigo-600, .bg-purple-600).text-white .bg-white { color: oklch(var(--on-fill)); }
 :is(.bg-blue-600, .bg-indigo-600, .bg-purple-600).text-white .bg-white { background-color: oklch(var(--c-white)); color: oklch(var(--p-ink)); }
 .dark :is(.bg-blue-600, .bg-indigo-600, .bg-purple-600).text-white .bg-white { background-color: oklch(var(--c-neutral-900)); color: oklch(var(--c-white)); }
+
+/* Bottom-colour picker: sticker swatches; the chosen one carries a ring in the text's colour and sits raised. */
+.bottom-swatch { border-color: oklch(var(--p-ink) / 0.35); transition: transform var(--dur-micro); }
+.bottom-swatch:hover { transform: translateY(-1px); }
+.bottom-swatch.is-on { outline: 2px solid currentColor; outline-offset: 2px; transform: translateY(-1px); }

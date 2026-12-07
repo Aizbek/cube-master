@@ -69,6 +69,19 @@ function buildPermutation(axis, val, sign) {
   return perm;
 }
 
+// Turn the whole cube a quarter turn about an axis (sign as in MOVE_AXES: x follows R, y follows U, z follows F).
+// Returns a new state; the stickers move, their colours do not change.
+export function rotateWholeCube(state, axis, sign) {
+  const next = state.map((face) => [...face]);
+  for (const s of STICKERS) {
+    const [x, y, z] = rotate(s.x, s.y, s.z, axis, sign);
+    const [nx, ny, nz] = rotate(s.nx, s.ny, s.nz, axis, sign);
+    const to = stickerAt(x, y, z, nx, ny, nz);
+    next[to.face][to.idx] = state[s.face][s.idx];
+  }
+  return next;
+}
+
 const PERMUTATIONS = {};
 for (const [move, m] of Object.entries(MOVE_AXES)) {
   PERMUTATIONS[move] = buildPermutation(m.axis, m.val, m.sign);

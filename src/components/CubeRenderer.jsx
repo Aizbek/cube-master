@@ -2,6 +2,7 @@ import React from 'react';
 import { FACE, inverseMove } from '@/lib/cube';
 import { useCubeStore } from '@/store/cubeStore';
 import { t } from '@/i18n';
+import { colorMapFor } from '@/lib/orientation';
 import {
   DirectionalLight,
   ExtrudeGeometry,
@@ -107,8 +108,14 @@ function CubeRenderer({
   interactive: y = true,
   enableLayerDrag: v = true,
   highlightFace: b = null,
-  swapWhiteYellow: M = false,
+  // Academy lessons pass this to set their own orientation; elsewhere the bottom-colour setting applies.
+  swapWhiteYellow: M,
 }) {
+  const bottomColor = useCubeStore((s) => s.bottomColor),
+    colorMap =
+      M === undefined ? colorMapFor(bottomColor) : M ? { W: 'Y', Y: 'W', R: 'O', O: 'R', G: 'G', B: 'B' } : null,
+    colorMapRef = React.useRef(colorMap);
+  colorMapRef.current = colorMap;
   const z = React.useRef(null),
     Z = React.useRef(null),
     F = React.useRef(null),
@@ -330,14 +337,7 @@ function CubeRenderer({
   }
   function G(e) {
     if (!e || !e.state) return;
-    const s = {
-      W: 'Y',
-      Y: 'W',
-      R: 'O',
-      O: 'R',
-      G: 'G',
-      B: 'B',
-    };
+    const s = colorMapRef.current;
     I.current.forEach((c) => {
       const { face: r, x: t, y: n, z: o } = c.userData,
         x = FACE[r];
@@ -345,14 +345,14 @@ function CubeRenderer({
       const d = $(r, t, n, o);
       if (d === -1) return;
       const u = e.state[x][d],
-        h = (M && s[u]) || u,
+        h = (s && s[u]) || u,
         l = we[h] ?? 8947848;
       c.material.color.setHex(l);
     });
   }
   (React.useEffect(() => {
     !S.current || C.current || G(a);
-  }, [M]),
+  }, [M, bottomColor]),
     React.useEffect(() => {
       const e = b ? b[0] : null;
       I.current.forEach((s) => {

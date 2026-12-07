@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { CubeModel, generateScramble } from '@/lib/cube';
 import { solveTime } from '@/lib/solveStats';
+import { BOTTOM_COLORS, DEFAULT_BOTTOM, reorientState, reorientMove } from '@/lib/orientation';
 
 const emptyProfile = () => ({
   lessonsCompleted: [],
@@ -37,6 +38,19 @@ export const useCubeStore = create(
       darkMode: true,
       soundEnabled: true,
       reduceMotion: false,
+      // The colour drawn at the bottom of the cube (white by default; see lib/orientation.js).
+      bottomColor: DEFAULT_BOTTOM,
+      // The practice cube is turned over with it, so a scramble in progress keeps its position and undo.
+      setBottomColor: (c) => {
+        const { bottomColor: from, cubeState, moveHistory, redoStack } = get();
+        if (!BOTTOM_COLORS.includes(c) || c === from) return;
+        const mv = (list) => list.map((m) => reorientMove(m, from, c));
+        const next = cubeState.clone();
+        next.state = reorientState(cubeState.state, from, c);
+        next.history = mv(next.history);
+        next.redoStack = mv(next.redoStack);
+        set({ bottomColor: c, cubeState: next, moveHistory: mv(moveHistory), redoStack: mv(redoStack) });
+      },
       toggleSound: () => set((s) => ({ soundEnabled: !s.soundEnabled })),
       toggleReduceMotion: () => set((s) => ({ reduceMotion: !s.reduceMotion })),
       skillLevel: 'beginner',
@@ -160,10 +174,29 @@ export const useCubeStore = create(
     }),
     {
       name: 'cube-master-storage',
+      // Version 1 added the bottom colour. Saves from before showed the cube with yellow at the bottom;
+      // the saved cube is turned over to the new default (white at the bottom) so it keeps its position.
+      version: 1,
+      migrate: (persisted, version) => {
+        const s = persisted ?? {};
+        if (version < 1 && !s.bottomColor) {
+          try {
+            const m = s.savedCubeMatrix;
+            if (Array.isArray(m) && m.length === 6 && m.every((f) => Array.isArray(f) && f.length === 9))
+              s.savedCubeMatrix = reorientState(m, 'Y', DEFAULT_BOTTOM);
+            const mv = (list) => (Array.isArray(list) ? list.map((x) => reorientMove(x, 'Y', DEFAULT_BOTTOM)) : list);
+            s.moveHistory = mv(s.moveHistory);
+            s.redoStack = mv(s.redoStack);
+          } catch {}
+          s.bottomColor = DEFAULT_BOTTOM;
+        }
+        return s;
+      },
       partialize: (s) => ({
         darkMode: s.darkMode,
         soundEnabled: s.soundEnabled,
         reduceMotion: s.reduceMotion,
+        bottomColor: s.bottomColor,
         skillLevel: s.skillLevel,
         profile: s.profile,
         bestTime: s.bestTime,

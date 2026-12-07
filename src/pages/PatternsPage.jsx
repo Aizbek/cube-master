@@ -17,6 +17,7 @@ import { CubeModel, generateScramble, invertSequence } from '@/lib/cube';
 import { useCubeStore } from '@/store/cubeStore';
 import { PATTERNS, PATTERN_CATEGORIES } from '@/data/patterns';
 import CubeRenderer from '@/components/CubeRenderer';
+import { useRecolorText } from '@/components/BottomColorPicker';
 import { lang, t } from '@/i18n';
 import { useCyrillicFonts } from '@/lib/pdfFonts';
 async function exportPatternPdf(r) {
@@ -126,6 +127,7 @@ async function exportPatternPdf(r) {
   doc.save(a);
 }
 function PatternsPage() {
+  const rc = useRecolorText();
   const { darkMode: r, profile: M, learnPattern: _tLocal2 } = useCubeStore(),
     [f, C] = React.useState('all'),
     [l, z] = React.useState(''),
@@ -409,7 +411,7 @@ function PatternsPage() {
                     <span>
                       {t('Ushlash:') + ' '}
                       <strong className="text-gray-300">
-                        {t("Tepada Oq • Oldinda Yashil • O'ngda Qizil")}
+                        {rc(t("Tepada Oq • Oldinda Yashil • O'ngda Qizil"))}
                       </strong>
                     </span>
                   </div>

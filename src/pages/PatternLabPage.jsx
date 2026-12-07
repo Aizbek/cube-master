@@ -3,6 +3,7 @@ import { BookmarkPlus, Check, Copy, RotateCcw, Save, Sparkles, Undo2 } from 'luc
 import { useCubeStore } from '@/store/cubeStore';
 import { CubeModel, invertSequence } from '@/lib/cube';
 import { PATTERNS } from '@/data/patterns';
+import BottomColorPicker from '@/components/BottomColorPicker';
 import CubeRenderer from '@/components/CubeRenderer';
 import { t } from '@/i18n';
 const I = [
@@ -108,6 +109,7 @@ function PatternLabPage() {
                   </div>
                 )}
               </div>
+              <BottomColorPicker className="mb-4 w-fit" />
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2">
                   <button

@@ -32,6 +32,8 @@ import { CubeModel, FACE, inverseMove } from '@/lib/cube';
 import { useCubeStore } from '@/store/cubeStore';
 import { analyzeSolveStage, validateCubeState } from '@/lib/solveCheck';
 import CubeFaceDisplay from '@/components/CubeFaceDisplay';
+import BottomColorPicker from '@/components/BottomColorPicker';
+import { physicalToModel, modelToPhysical, moveToShown } from '@/lib/orientation';
 import CubeRenderer from '@/components/CubeRenderer';
 import { MOVE_INFO } from '@/data/algorithms';
 import { t } from '@/i18n';
@@ -533,6 +535,17 @@ function as(s) {
   }
   return _(_tLocal1);
 }
+// The cube as a real one held white on top (the solver and the checks read real colours).
+function realCube(s, bottom) {
+  const c = new CubeModel();
+  c.state = modelToPhysical(s.state, bottom);
+  return c;
+}
+// A solution found on the real cube, with its moves turned to how the cube is held on screen.
+function shownSolution(sol, bottom) {
+  const map = (m) => moveToShown(m, bottom);
+  return { ...sol, moves: sol.moves.map(map), stages: sol.stages.map((st) => ({ ...st, moves: st.moves.map(map) })) };
+}
 function Le(s) {
   if (s.isSolved())
     return {
@@ -839,9 +852,12 @@ const A = [
       label: t('Pastki (D - Sariq markaz)'),
     },
   ];
+// The scanner reads a real cube held white on top, green in front. The 3D cube shows it with the chosen
+// bottom colour, so states are converted on the way in and out (lib/orientation.js).
 function CIs({ initialCubeState: s, onApplyToCube: _tLocal12, onClose: x, darkMode: n }) {
   var U;
-  const [r, d] = React.useState(() => (s ? s.state.map((m) => [...m]) : new CubeModel().state)),
+  const bottomColor = useCubeStore((st) => st.bottomColor);
+  const [r, d] = React.useState(() => (s ? modelToPhysical(s.state, bottomColor) : new CubeModel().state)),
     [l, c] = React.useState('W'),
     [i, o] = React.useState(null),
     v = (m, j) => {
@@ -856,7 +872,7 @@ function CIs({ initialCubeState: s, onApplyToCube: _tLocal12, onClose: x, darkMo
       (d(new CubeModel().state), o(null));
     },
     k = () => {
-      s && (d(s.state.map((m) => [...m])), o(null));
+      s && (d(modelToPhysical(s.state, bottomColor)), o(null));
     },
     u = A.reduce((m, j) => ((m[j.code] = 0), m), {});
   r.forEach((m) =>
@@ -887,12 +903,14 @@ function CIs({ initialCubeState: s, onApplyToCube: _tLocal12, onClose: x, darkMo
         return;
       }
       const B = analyzeSolveStage(m),
-        p = Le(m);
+        model = new CubeModel();
+      model.state = physicalToModel(m.state, bottomColor);
+      const p = shownSolution(Le(m), bottomColor);
       o({
         valid: true,
         diag: B,
         solution: p,
-        cube: m,
+        cube: model,
       });
     },
     $ = () => {
@@ -1137,7 +1155,8 @@ function PracticePage() {
     [h, S] = React.useState(null),
     [T, C] = React.useState(false),
     V = s.isSolved(),
-    O = React.useMemo(() => analyzeSolveStage(s), [s]);
+    bottomColor = useCubeStore((st) => st.bottomColor),
+    O = React.useMemo(() => analyzeSolveStage(realCube(s, bottomColor)), [s, bottomColor]);
   React.useEffect(() => {
     const b = (g) => {
       if (k || R || g.target.tagName === 'INPUT' || g.target.tagName === 'TEXTAREA') return;
@@ -1151,7 +1170,7 @@ function PracticePage() {
     return (window.addEventListener('keydown', b), () => window.removeEventListener('keydown', b));
   }, [k, R, _tLocal13]);
   const _xLocal = (b, g = null) => {
-      const D = g || Le(b);
+      const D = g || shownSolution(Le(realCube(b, bottomColor)), bottomColor);
       if (!D || !D.solved || D.alreadySolved) {
         (S(null), C(false));
         return;
@@ -1587,6 +1606,7 @@ function PracticePage() {
                   {' ' + t('(Shift = teskari)')}
                 </span>
               </span>
+              <BottomColorPicker />
             </div>
             {$ && (
               <div className="absolute top-4 right-4 p-4 rounded-2xl bg-gray-900/90 border border-gray-700 backdrop-blur-md shadow-2xl z-20">
