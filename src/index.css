@@ -1,0 +1,136 @@
+/* Hallmark · shape: app screen · genre: playful · theme: custom four-colour (by request: #FFFFFF, #76ABAE, #303841, #FF5722; #EFE8DD inside the 3D viewer frames) on the Werkstatt surfaces · redesign: restyle
+ * nav: kept · signature: the 3D cube on a flat ruled bench; teal codes a turn, orange its reverse, deep teal a double turn · states: kept as the app draws them · modes: ink (dark), cream (light)
+ * Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: H, the layout is compiled and kept, so hierarchy comes only from type and rules; heads in Rubik, everything else in Josefin Sans
+ * Hallmark · waive 2a/2b: gradients flattened at the stylesheet, the class names remain in the compiled JS · reason: no page source in the repo, only the build
+ * Hallmark · waive 4 (card in card), 8, 44: layout kept, no source to recompose · reason: restyle at the CSS layer so no function changes
+ * Hallmark · waive 7b: white paper by request
+ * Hallmark · dark mode palette by request: #222831, #393E46, #948979, #DFD0B8 (the viewer frame takes #DFD0B8 in dark)
+ * Hallmark · palette: four colours by request; every other shade is a mix of two of them · the face legend keeps the cube's own sticker colours so it still matches the 3D cube
+ * built: the project · redesign: restyle · v2.0.0 */
+@import './theme/palette.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* The theme's named tokens, per mode. */
+:root {
+  --ground: var(--p-cream); --fg: var(--p-ink); --fg-muted: var(--c-neutral-600);
+  --rule-strong: var(--p-ink); --ink-fixed: var(--p-ink); --focus: var(--p-orange); --mark: var(--p-orange);
+  --font-display: "Rubik", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Josefin Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Josefin Sans", ui-sans-serif, system-ui, sans-serif;
+  --dur-micro: 120ms;
+}
+.dark {
+  --fg: var(--c-white); --fg-muted: var(--c-neutral-400);
+  --rule-strong: var(--c-neutral-600); --focus: var(--c-neutral-50); --mark: var(--c-neutral-50); --ink-fixed: var(--p-ink);
+}
+
+/* ---- Theme layer, after the build so it wins at equal specificity ---- */
+
+html, body { overflow-x: clip; font-family: var(--font-body); }
+html { scrollbar-color: oklch(var(--c-neutral-500)) transparent; }
+body { font-feature-settings: "tnum" 0; }
+.font-sans { font-family: var(--font-body); }
+.font-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.font-black { font-weight: 800; }
+::selection { background: oklch(var(--mark)); color: oklch(var(--ink-fixed)); }
+
+/* Heads: Rubik, every heading level. Big heads in capitals; labels that were tracked capitals become quiet sentence case. */
+#root :is(h1, h2, h3, h4, h5, h6) { font-family: var(--font-display); }
+#root :is(h1, h2), #root h3:not(.uppercase) {
+  font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
+  letter-spacing: -0.005em; line-height: 1.04; overflow-wrap: break-word; min-width: 0; text-wrap: balance;
+}
+#root h1 { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem); }
+.uppercase { text-transform: none; }
+.tracking-wide, .tracking-wider, .tracking-widest { letter-spacing: 0; }
+
+/* Gradient text and fills become solid: the wordmark and page titles in ink, tiles in their first colour. */
+.bg-clip-text.text-transparent {
+  background-image: none; color: oklch(var(--fg));
+  font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: -0.005em;
+}
+[class*="bg-gradient-to-"] { background-image: linear-gradient(var(--tw-gradient-from), var(--tw-gradient-from)); }
+
+/* Square, flat: no radius, no decorative shadow, no glass. Rings stay, since they mark selection. */
+[class*="rounded"] { border-radius: 0; }
+.shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl, .shadow-inner {
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
+}
+.backdrop-blur, .backdrop-blur-sm, .backdrop-blur-md, .backdrop-blur-lg, .backdrop-blur-xl { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Rules: panels are boxed cells. Their 1px border becomes a firm rule in the mode's ink. */
+.dark :is(.border-gray-800, .border-gray-800\/80, .border-gray-800\/60, .border-gray-800\/50, .border-gray-700) { border-color: oklch(var(--rule-strong)); }
+:is(.rounded-2xl, .rounded-3xl).border { border-width: 2px; }
+
+/* Motion: only colour, opacity and transform, briefly. */
+.transition-all { transition-property: color, background-color, border-color, opacity, transform, box-shadow; transition-duration: var(--dur-micro); }
+.transition-colors { transition-duration: var(--dur-micro); }
+
+/* Focus: always visible, instantly, over any focus:outline-none in the build. */
+:focus-visible, .focus\:outline-none:focus-visible { outline: 2px solid oklch(var(--focus)) !important; outline-offset: 2px; transition: none; }
+
+/* Disabled: fill, ink and cursor all change, not opacity alone. */
+button:disabled, [class*="disabled\:opacity"]:disabled { cursor: not-allowed; filter: grayscale(1); }
+
+/* Inputs: square, ruled. */
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea { border-radius: 0; }
+input[type="range"] { accent-color: oklch(var(--focus)); }
+
+/* Links in body copy: an underline that thickens, the Werkstatt hover. */
+main a:not([class*="bg-"]):not([class*="px-"]) { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+main a:not([class*="bg-"]):not([class*="px-"]):hover { text-decoration-thickness: 2px; }
+
+/* The build's scrollbar, in the palette. */
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: oklch(var(--c-neutral-500) / 0.5); border-radius: 0; }
+::-webkit-scrollbar-thumb:hover { background: oklch(var(--c-neutral-500) / 0.8); }
+
+/* The loading screen in index.html. */
+.boot { min-height: 100vh; display: flex; align-items: center; justify-content: center; color: oklch(var(--c-neutral-400)); font: 600 0.875rem/1 var(--font-body); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Light mode: the keyboard hint pill was a dark block on light paper in the build; it takes the well colour. */
+#root > div:not(.dark) .bg-gray-800\/40 { background-color: oklch(var(--c-neutral-100)); }
+#root > div:not(.dark) .border-gray-700\/40 { border-color: oklch(var(--c-neutral-300)); }
+/* Light mode: the step counter on the dark cube viewer kept dark ink in the build; it takes light ink. */
+#root > div:not(.dark) .bg-black\/60 { color: oklch(var(--c-white)); }
+/* Light mode: grey text on a dark grey block (a disabled button) takes cream so it still reads. */
+#root > div:not(.dark) .bg-gray-700.text-gray-400 { color: oklch(var(--p-cream)); }
+
+/* The 3D cube viewer frames: #EFE8DD inside, in both modes, ink text and light-mode shades within. */
+:is([class*="bg-gradient-to-"], .lg\:col-span-8):has(> div > .cursor-grab > canvas, > .cursor-grab > canvas) {
+  background-image: none; background-color: oklch(var(--p-frame)); border-color: oklch(var(--c-neutral-500));
+  color: oklch(var(--p-ink));
+}
+/* Inside the viewer frames: dark overlay badges become solid ink with white text; the hint pills sit light. */
+:is([class*="bg-gradient-to-"], .lg\:col-span-8):has(> div > .cursor-grab > canvas, > .cursor-grab > canvas) :is([class*="bg-black"], [class*="bg-gray-900"], [class*="bg-gray-950"]) {
+  background-color: oklch(var(--p-ink)); color: oklch(var(--c-white)); border-color: oklch(var(--p-ink));
+}
+:is([class*="bg-gradient-to-"], .lg\:col-span-8):has(> div > .cursor-grab > canvas, > .cursor-grab > canvas) :is(.bg-gray-800\/40, [class*="bg-blue-500\/5"]) {
+  background-color: oklch(var(--c-white)); color: oklch(var(--c-neutral-600)); border-color: oklch(var(--c-neutral-300));
+}
+
+/* Reduced motion: the app setting, and the operating system's. */
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+  animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+}
+
+/* Skip link: hidden until focused from the keyboard. */
+.skip-link { position: absolute; left: 8px; top: -48px; z-index: 100; padding: 8px 12px; background: oklch(var(--c-white)); color: oklch(var(--p-ink)); font-weight: 700; }
+.skip-link:focus { top: 8px; }
+#main:focus { outline: none; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* On a filled control the fill's ink is used for nested light text and white badges too. */
+:is(.bg-blue-600, .bg-indigo-600, .bg-purple-600).text-white .text-white,
+:is(.bg-blue-600, .bg-indigo-600, .bg-purple-600).text-white .bg-white { color: oklch(var(--on-fill)); }
+:is(.bg-blue-600, .bg-indigo-600, .bg-purple-600).text-white .bg-white { background-color: oklch(var(--c-white)); color: oklch(var(--p-ink)); }
+.dark :is(.bg-blue-600, .bg-indigo-600, .bg-purple-600).text-white .bg-white { background-color: oklch(var(--c-neutral-900)); color: oklch(var(--c-white)); }

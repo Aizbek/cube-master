@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <title>CUBE MASTER</title>
+    <script>
+      // Links from before the switch to #/ routes (e.g. /cube-master/timer) land on the right page.
+      (function () {
+        var base = '/cube-master';
+        var path = location.pathname.indexOf(base) === 0 ? location.pathname.slice(base.length) : location.pathname;
+        location.replace(base + '/#' + (path || '/') + location.search);
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="/cube-master/">CUBE MASTER</a>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CUBE MASTER">
+  <title>CUBE MASTER</title>
+  <g stroke="#303841" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M32 6 56 19 32 32 8 19Z" fill="#EFE8DD"/>
+    <path d="M8 19 32 32v26L8 45Z" fill="#76ABAE"/>
+    <path d="M56 19 32 32v26l24-13Z" fill="#FF5722"/>
+    <path d="M16 15.3 40 28.3M24 10.7l24 13M40 10.7 16 23.7M48 15.3l-24 13" fill="none"/>
+    <path d="M8 27.7 32 40.7M8 36.3 32 49.3M16 23.3v26M24 27.7v26" fill="none"/>
+    <path d="M56 27.7 32 40.7M56 36.3 32 49.3M48 23.3v26M40 27.7v26" fill="none"/>
+  </g>
+</svg>
