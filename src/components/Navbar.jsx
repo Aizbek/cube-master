@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   BookOpen,
+  Bot,
   Box,
   ChevronDown,
   FlaskConical,
@@ -19,7 +20,7 @@ import { LANGS, lang, setLanguage, t } from '@/i18n';
 
 export default function Navbar() {
   const location = useLocation();
-  const { darkMode, toggleDarkMode, profile, reduceMotion, toggleReduceMotion } = useCubeStore();
+  const { darkMode, toggleDarkMode, profile, reduceMotion, toggleReduceMotion, aiOpen, setAiOpen } = useCubeStore();
   const [moreOpen, setMoreOpen] = React.useState(false);
 
   const mainLinks = [
@@ -128,6 +129,16 @@ export default function Navbar() {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => setAiOpen((v) => !v)}
+              aria-pressed={aiOpen}
+              aria-label={t('AI Yordamchi')}
+              title={t('AI Yordamchi')}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-500 transition-colors"
+            >
+              <Bot size={16} aria-hidden="true" />
+              <span className="hidden sm:inline">{t('AI Yordamchi')}</span>
+            </button>
             <label className="sr-only" htmlFor="lang-select">
               {t('Til')}
             </label>

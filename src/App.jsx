@@ -4,6 +4,8 @@ import Navbar from '@/components/Navbar';
 import { useCubeStore } from '@/store/cubeStore';
 import { t } from '@/i18n';
 
+// The AI helper window loads the solver, so it loads on first open.
+const AIHelper = lazy(() => import('@/components/AIHelper'));
 const PracticePage = lazy(() => import('@/pages/PracticePage'));
 const PatternsPage = lazy(() => import('@/pages/PatternsPage'));
 const AlgorithmsPage = lazy(() => import('@/pages/AlgorithmsPage'));
@@ -66,7 +68,7 @@ function redirectOldPath() {
 redirectOldPath();
 
 export default function App() {
-  const { darkMode, reduceMotion } = useCubeStore();
+  const { darkMode, reduceMotion, aiOpen } = useCubeStore();
 
   return (
     <AppErrorBoundary>
@@ -109,6 +111,11 @@ export default function App() {
                 </Routes>
               </Suspense>
             </main>
+            {aiOpen && (
+              <Suspense fallback={null}>
+                <AIHelper />
+              </Suspense>
+            )}
           </div>
         </HashRouter>
       </div>

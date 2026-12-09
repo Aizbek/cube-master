@@ -41,6 +41,9 @@ export const useCubeStore = create(
       darkMode: true,
       soundEnabled: true,
       reduceMotion: false,
+      // The AI helper window (not saved between visits).
+      aiOpen: false,
+      setAiOpen: (v) => set((s) => ({ aiOpen: typeof v === 'function' ? v(s.aiOpen) : v })),
       // The colour drawn at the bottom of the cube (white by default; see lib/orientation.js).
       bottomColor: DEFAULT_BOTTOM,
       // The practice cube is turned over with it, so a scramble in progress keeps its position and undo.
