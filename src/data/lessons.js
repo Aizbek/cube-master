@@ -123,6 +123,8 @@ const LESSONS = [
   },
   {
     id: 5,
+    // Part of the YouTube lesson video, in seconds (end null = to the end).
+    video: { id: '7Ron6MN45LY', start: 0, end: 104 },
     title: t("5-dars: Oq xochni yig'ish"),
     shortTitle: t('Oq xoch'),
     description: t("Oq xochni intuitiv (mantiqiy) tarzda to'g'ri shakllantirish."),
@@ -154,6 +156,8 @@ const LESSONS = [
   },
   {
     id: 6,
+    // Part of the YouTube lesson video, in seconds (end null = to the end).
+    video: { id: '7Ron6MN45LY', start: 105, end: 239 },
     title: t('6-dars: Oq burchaklarni joylashtirish'),
     shortTitle: t('Oq burchaklar'),
     description: t('Birinchi qatlam burchaklarini Pif-Paf orqali joyiga tushirish.'),
@@ -216,6 +220,8 @@ const LESSONS = [
   },
   {
     id: 8,
+    // Part of the YouTube lesson video, in seconds (end null = to the end).
+    video: { id: '7Ron6MN45LY', start: 241, end: 343 },
     title: t("8-dars: Ikkinchi qatlamni yig'ish"),
     shortTitle: t("2-qatlam (O'rta)"),
     description: t("O'rta qatlam qirralarini o'ng yoki chap tomonga tushirish."),
@@ -247,6 +253,8 @@ const LESSONS = [
   },
   {
     id: 9,
+    // Part of the YouTube lesson video, in seconds (end null = to the end).
+    video: { id: '7Ron6MN45LY', start: 345, end: 388 },
     title: t('9-dars: Sariq xoch hosil qilish'),
     shortTitle: t('Sariq xoch'),
     description: t("Nuqta, «L» burchak va Chiziq holatlarini to'g'ri ushlab sariq xoch yasash."),
@@ -281,6 +289,8 @@ const LESSONS = [
   },
   {
     id: 10,
+    // Part of the YouTube lesson video, in seconds (end null = to the end).
+    video: { id: '7Ron6MN45LY', start: 509, end: null },
     title: t("10-dars: Sariq yuzni to'liq to'ldirish (Baliqcha)"),
     shortTitle: t('Sariq yuz (Baliqcha)'),
     description: t("Baliqcha holatini to'g'ri ushlash va Sariq yuzni to'liq yig'ish."),
@@ -314,6 +324,8 @@ const LESSONS = [
   },
   {
     id: 11,
+    // Part of the YouTube lesson video, in seconds (end null = to the end).
+    video: { id: '7Ron6MN45LY', start: 438, end: 507 },
     title: t('11-dars: Oxirgi qatlam burchaklarini joylashtirish'),
     shortTitle: t('Burchaklarni tekislash'),
     description: t("«Faralar» (ikki qo'shni bir xil burchak) va farasiz holatni yechish."),
@@ -345,6 +357,8 @@ const LESSONS = [
   },
   {
     id: 12,
+    // Part of the YouTube lesson video, in seconds (end null = to the end).
+    video: { id: '7Ron6MN45LY', start: 390, end: 436 },
     title: t("12-dars: Kubikni to'liq yechish! (Oxirgi qirralar)"),
     shortTitle: t("Yakuniy g'alaba!"),
     description: t('Oxirgi qirralarni joylashtirishning barcha holatlari.'),

@@ -738,5 +738,10 @@
  "R, L, U, D, F, B: oʻng, chap, yuqori, pastki, old va orqa tomonlar. Yolgʻiz harf: soat strelkasi boʻyicha 90°. Apostrof ('): teskari 90°. 2: 180°.": "R, L, U, D, F, B: the right, left, top, bottom, front and back faces. A letter alone: 90° clockwise. An apostrophe ('): 90° anticlockwise. 2: 180°.",
  "Hozirgi bosqich uchun: {0}": "For the current stage: {0}",
  "3x3 kubikda paritet boʻlmaydi: har qanday toʻgʻri holat yechiladi. Paritet 4x4 kabi juft kubiklarda uchraydi; u yerda PLL pariteti uchun Rw2 U2 Rw2 Uw2 Rw2 Uw2 qoʻllanadi.": "A 3x3 has no parity: every valid position can be solved. Parity happens on even cubes such as the 4x4; there, the PLL parity fix is Rw2 U2 Rw2 Uw2 Rw2 Uw2.",
- "Men 3D Kubik sahifasidagi kubikni koʻrib turaman. «Qaysi bosqichdaman?», «Keyingi harakat qaysi?», «Xatom nimada?» deb soʻrashingiz mumkin.": "I'm looking at the cube on the 3D Cube page. Ask: \"Which stage am I at?\", \"What's the next move?\", \"What's my mistake?\""
+ "Men 3D Kubik sahifasidagi kubikni koʻrib turaman. «Qaysi bosqichdaman?», «Keyingi harakat qaysi?», «Xatom nimada?» deb soʻrashingiz mumkin.": "I'm looking at the cube on the 3D Cube page. Ask: \"Which stage am I at?\", \"What's the next move?\", \"What's my mistake?\"",
+ "Video dars": "Video lesson",
+ "Koʻrinish": "View",
+ "Video": "Video",
+ "3D kubik": "3D cube",
+ "Video dars: {0}": "Video lesson: {0}"
 }

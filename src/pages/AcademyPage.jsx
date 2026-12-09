@@ -175,6 +175,8 @@ function AcademyPage() {
     [x, $] = React.useState(null),
     [L, M] = React.useState(false),
     _tLocal = LESSONS.find((s) => s.id === g) || LESSONS[0],
+    // Lessons with a video show it in place of the 3D cube; the cube stays one click away.
+    [lessonView, setLessonView] = React.useState('video'),
     ne = (G = o == null ? undefined : o.lessonsCompleted) == null ? undefined : G.includes(_tLocal.id),
     v = (s) => {
       var n;
@@ -236,6 +238,8 @@ function AcademyPage() {
       const [s, a, n] = T;
       (s ? (a ? (n ? (i('advanced'), j(11)) : q('advanced')) : q('intermediate')) : q('beginner'), W(true));
     };
+  React.useEffect(() => setLessonView('video'), [g]);
+  const showVideo = !!_tLocal.video && lessonView === 'video';
   React.useEffect(() => {
     let s;
     return (
@@ -552,13 +556,32 @@ function AcademyPage() {
                 )}
               </div>
               <div className="mb-6 space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-gray-400 uppercase">
-                    {_tLocal.moves && _tLocal.moves.length > 0
-                      ? t('3D Jonli Namoyish (Muammo holati → Algoritm → Natija)')
-                      : t("3D Kubik Ko'rinishi (Aylantirib ko'ring)")}
+                    {showVideo
+                      ? t('Video dars')
+                      : _tLocal.moves && _tLocal.moves.length > 0
+                        ? t('3D Jonli Namoyish (Muammo holati → Algoritm → Natija)')
+                        : t("3D Kubik Ko'rinishi (Aylantirib ko'ring)")}
                   </span>
-                  {_tLocal.moves && _tLocal.moves.length > 0 && (
+                  {_tLocal.video && (
+                    <div className="flex items-center gap-1 p-1 rounded-xl bg-gray-900/60 border border-gray-800" role="group" aria-label={t('Koʻrinish')}>
+                      {[
+                        ['video', t('Video')],
+                        ['cube', t('3D kubik')],
+                      ].map(([v, label]) => (
+                        <button
+                          key={v}
+                          onClick={() => setLessonView(v)}
+                          aria-pressed={lessonView === v}
+                          className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${lessonView === v ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'}`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {!showVideo && _tLocal.moves && _tLocal.moves.length > 0 && (
                     <span className="text-xs font-mono font-bold text-blue-400">
                       {t('Bosqich:') + ' '}
                       {b}
@@ -567,6 +590,20 @@ function AcademyPage() {
                     </span>
                   )}
                 </div>
+                {showVideo ? (
+                  <div className="w-full aspect-video bg-black border border-gray-800 overflow-hidden">
+                    <iframe
+                      key={_tLocal.id}
+                      className="w-full h-full"
+                      src={`https://www.youtube-nocookie.com/embed/${_tLocal.video.id}?start=${_tLocal.video.start}${_tLocal.video.end != null ? `&end=${_tLocal.video.end}` : ''}&rel=0&modestbranding=1`}
+                      title={t('Video dars: {0}', _tLocal.title)}
+                      allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                      allowFullScreen
+                      loading="lazy"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                    />
+                  </div>
+                ) : (
                 <div className="h-64 w-full rounded-2xl bg-gradient-to-b from-gray-950 to-gray-900 border border-gray-800 overflow-hidden relative">
                   <CubeRenderer
                     cubeState={Q}
@@ -583,7 +620,8 @@ function AcademyPage() {
                     </span>
                   </div>
                 </div>
-                {_tLocal.moves && _tLocal.moves.length > 0 && (
+                )}
+                {!showVideo && _tLocal.moves && _tLocal.moves.length > 0 && (
                   <>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
