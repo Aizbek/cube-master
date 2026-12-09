@@ -24,7 +24,7 @@ import {
   checkWhiteCross,
 } from '@/lib/solveCheck';
 import CubeRenderer from '@/components/CubeRenderer';
-import { t } from '@/i18n';
+import { t, lang } from '@/i18n';
 const E = {
     U: '#F8F8F4',
     F: '#00B347',
@@ -239,7 +239,9 @@ function AcademyPage() {
       (s ? (a ? (n ? (i('advanced'), j(11)) : q('advanced')) : q('intermediate')) : q('beginner'), W(true));
     };
   React.useEffect(() => setLessonView('video'), [g]);
-  const showVideo = !!_tLocal.video && lessonView === 'video';
+  // The lesson's video in the interface language (none in Russian yet: the 3D cube shows).
+  const video = (_tLocal.video && _tLocal.video[lang]) || null;
+  const showVideo = !!video && lessonView === 'video';
   React.useEffect(() => {
     let s;
     return (
@@ -564,7 +566,7 @@ function AcademyPage() {
                         ? t('3D Jonli Namoyish (Muammo holati → Algoritm → Natija)')
                         : t("3D Kubik Ko'rinishi (Aylantirib ko'ring)")}
                   </span>
-                  {_tLocal.video && (
+                  {video && (
                     <div className="flex items-center gap-1 p-1 rounded-xl bg-gray-900/60 border border-gray-800" role="group" aria-label={t('Koʻrinish')}>
                       {[
                         ['video', t('Video')],
@@ -593,9 +595,9 @@ function AcademyPage() {
                 {showVideo ? (
                   <div className="w-full aspect-video bg-black border border-gray-800 overflow-hidden">
                     <iframe
-                      key={_tLocal.id}
+                      key={`${_tLocal.id}-${video.id}`}
                       className="w-full h-full"
-                      src={`https://www.youtube-nocookie.com/embed/${_tLocal.video.id}?start=${_tLocal.video.start}${_tLocal.video.end != null ? `&end=${_tLocal.video.end}` : ''}&rel=0&modestbranding=1`}
+                      src={`https://www.youtube-nocookie.com/embed/${video.id}?rel=0&modestbranding=1${video.start ? `&start=${video.start}` : ''}${video.end != null ? `&end=${video.end}` : ''}`}
                       title={t('Video dars: {0}', _tLocal.title)}
                       allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                       allowFullScreen

@@ -14,7 +14,8 @@ import {
 } from 'lucide-react';
 import { useCubeStore } from '@/store/cubeStore';
 import { CubeModel, generateScramble } from '@/lib/cube';
-import BottomColorPicker from '@/components/BottomColorPicker';
+import BottomColorPicker, { reorientCube, useTurnOverOnBottomChange } from '@/components/BottomColorPicker';
+import { reorientMove } from '@/lib/orientation';
 import CubeRenderer from '@/components/CubeRenderer';
 import {
   INSPECTION_MS,
@@ -60,6 +61,12 @@ export default function TimerPage() {
   const startedAt = React.useRef(0);
   const inspectionStartedAt = React.useRef(0);
   const pendingPenalty = React.useRef(null);
+
+  // Changing the bottom colour turns this cube over (and the scramble shown with it).
+  useTurnOverOnBottomChange((from, to) => {
+    setCube((c) => reorientCube(c, from, to));
+    setScramble((s) => s.map((m) => reorientMove(m, from, to)));
+  });
 
   // Restore an unfinished 3D solve, or set up the first scramble.
   const restoreSession = (session) => {

@@ -2,7 +2,8 @@
 // cube on the site except the Academy lessons, which set their own.
 import { t, lang } from '@/i18n';
 import { useCubeStore } from '@/store/cubeStore';
-import { BOTTOM_COLORS, colorMapFor, recolorText } from '@/lib/orientation';
+import React from 'react';
+import { BOTTOM_COLORS, colorMapFor, recolorText, reorientState, reorientMove } from '@/lib/orientation';
 import { STICKER_HEX } from '@/components/CubeFaceDisplay';
 
 const NAMES = {
@@ -63,4 +64,25 @@ export default function BottomColorPicker({ className = '' }) {
 export function useRecolorText() {
   const map = colorMapFor(useCubeStore((s) => s.bottomColor));
   return (text) => recolorText(text, map, lang);
+}
+
+// For a page that keeps its own cube (the timer, the pattern lab): when the bottom colour changes, turn
+// that cube over as well, so it is the same cube held the other way up and not merely recoloured.
+// Runs before paint, so the recoloured cube is never shown.
+export function reorientCube(cube, from, to) {
+  const next = cube.clone();
+  next.state = reorientState(cube.state, from, to);
+  next.history = cube.history.map((m) => reorientMove(m, from, to));
+  next.redoStack = cube.redoStack.map((m) => reorientMove(m, from, to));
+  return next;
+}
+export function useTurnOverOnBottomChange(onChange) {
+  const bottom = useCubeStore((s) => s.bottomColor);
+  const prev = React.useRef(bottom);
+  React.useLayoutEffect(() => {
+    if (prev.current === bottom) return;
+    const from = prev.current;
+    prev.current = bottom;
+    onChange(from, bottom);
+  }, [bottom]);
 }

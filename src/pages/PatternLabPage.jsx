@@ -3,7 +3,8 @@ import { BookmarkPlus, Check, Copy, RotateCcw, Save, Sparkles, Undo2 } from 'luc
 import { useCubeStore } from '@/store/cubeStore';
 import { CubeModel, invertSequence } from '@/lib/cube';
 import { PATTERNS } from '@/data/patterns';
-import BottomColorPicker from '@/components/BottomColorPicker';
+import BottomColorPicker, { reorientCube, useTurnOverOnBottomChange } from '@/components/BottomColorPicker';
+import { reorientMove } from '@/lib/orientation';
 import CubeRenderer from '@/components/CubeRenderer';
 import { t } from '@/i18n';
 const I = [
@@ -71,6 +72,11 @@ function PatternLabPage() {
       (navigator.clipboard.writeText(_tLocal.join(' ')), y(true), setTimeout(() => y(false), 2e3));
     },
     L = invertSequence(_tLocal).join(' ');
+  // Changing the bottom colour turns this cube over, with the move list.
+  useTurnOverOnBottomChange((from, to) => {
+    d((cube) => reorientCube(cube, from, to));
+    c((list) => list.map((mv) => reorientMove(mv, from, to)));
+  });
   return (
     <div
       className={`min-h-[calc(100vh-4rem)] p-4 sm:p-6 transition-colors ${r ? 'bg-gray-950 text-white' : 'bg-slate-50 text-gray-900'}`}
