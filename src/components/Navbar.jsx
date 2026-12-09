@@ -22,15 +22,17 @@ export default function Navbar() {
   const location = useLocation();
   const { darkMode, toggleDarkMode, profile, reduceMotion, toggleReduceMotion, aiOpen, setAiOpen } = useCubeStore();
   const [moreOpen, setMoreOpen] = React.useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = React.useState(false);
 
   const mainLinks = [
     { path: '/', label: t('3D Kubik'), icon: Box },
-    { path: '/academy', label: t('Akademiya'), icon: BookOpen },
     { path: '/patterns', label: t('Naqshlar'), icon: Grid3x3 },
-    { path: '/timer', label: t('Taymer'), icon: Timer },
     { path: '/profile', label: t('Profil'), icon: User },
   ];
+  // The Academy and the Timer sit in the "More" menu, with the algorithms and the lab.
   const moreLinks = [
+    { path: '/academy', label: t('Akademiya'), icon: BookOpen },
+    { path: '/timer', label: t('Taymer'), icon: Timer },
     { path: '/algorithms', label: t('Algoritmlar & Trenajyor'), icon: Sparkles },
     { path: '/pattern-lab', label: t('Laboratoriya'), icon: FlaskConical },
   ];
@@ -120,6 +122,14 @@ export default function Navbar() {
                       >
                         <Icon size={15} aria-hidden="true" />
                         <span>{link.label}</span>
+                        {link.path === '/academy' && lessonsDone > 0 && (
+                          <span
+                            className="ml-auto text-[10px] bg-emerald-500 text-white px-1.5 rounded-full font-bold"
+                            aria-label={t('{0} / 12 dars tugatilgan', lessonsDone)}
+                          >
+                            {lessonsDone}/12
+                          </span>
+                        )}
                       </Link>
                     );
                   })}
@@ -179,7 +189,7 @@ export default function Navbar() {
         className="lg:hidden border-t border-gray-800/40 overflow-x-auto py-2 px-3 flex gap-1.5 no-scrollbar"
         aria-label={t('Asosiy menyu')}
       >
-        {[...mainLinks, ...moreLinks].map((link) => {
+        {[...mainLinks, ...(mobileMoreOpen || moreActive ? moreLinks : [])].map((link) => {
           const Icon = link.icon;
           const active = location.pathname === link.path;
           return (
@@ -194,6 +204,20 @@ export default function Navbar() {
             </Link>
           );
         })}
+        {!moreActive && (
+          <button
+            onClick={() => setMobileMoreOpen((v) => !v)}
+            aria-expanded={mobileMoreOpen}
+            className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs whitespace-nowrap font-medium transition-colors ${darkMode ? 'text-gray-300 bg-gray-800/80' : 'text-gray-600 bg-gray-100'}`}
+          >
+            <span>{t('Qo‘shimcha')}</span>
+            <ChevronDown
+              size={13}
+              aria-hidden="true"
+              className={`transition-transform ${mobileMoreOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
+        )}
       </nav>
     </header>
   );
